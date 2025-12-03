@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoMind - Interactive Animations</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0e27; color: #e2e8f0; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .logo-text { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-clip: text; -webkit-text-fill-color: transparent;
+            font-size: 48px; font-weight: 800; margin-bottom: 10px;
+        }
+        .animation-container { 
+            background: linear-gradient(180deg, #1a1f3a 0%, #0f1729 100%);
+            border-radius: 20px; padding: 30px; margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .controls { 
+            display: flex; gap: 15px; align-items: center; margin-bottom: 25px;
+            flex-wrap: wrap; justify-content: center;
+        }
+        .btn { 
+            padding: 12px 24px; border-radius: 12px; border: none;
+            font-weight: 600; cursor: pointer; font-size: 14px;
+            transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6); }
+        .btn-secondary { 
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+        }
+        .btn-secondary:hover { transform: translateY(-2px); }
+        .btn-tertiary { 
+            background: rgba(148, 163, 184, 0.1); color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .btn-tertiary:hover { background: rgba(148, 163, 184, 0.2); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+        
+        .slider-group { display: flex; align-items: center; gap: 12px; }
+        .slider { 
+            width: 150px; height: 6px; border-radius: 10px;
+            background: rgba(148, 163, 184, 0.2);
+            outline: none; appearance: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer; box-shadow: 0 2px 8px rgba(102, 126, 234, 0.5);
+        }
+        .slider::-moz-range-thumb {
+            width: 18px; height: 18px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer; border: none;
+        }
+        .label { font-size: 13px; color: #94a3b8; font-weight: 600; }
+        
+        .visualization { 
+            background: rgba(15, 23, 42, 0.6); border-radius: 16px;
+            padding: 40px 20px; min-height: 300px;
+            display: flex; align-items: flex-end; justify-content: center; gap: 4px;
+        }
+        .bar { 
+            border-radius: 8px 8px 0 0; transition: all 0.3s ease;
+            position: relative; display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-end;
+        }
+        .bar-value { 
+            position: absolute; top: -25px; font-size: 12px;
+            color: #e2e8f0; font-weight: 600;
+        }
+        .bar.comparing { 
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%) !important;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.6);
+            transform: scale(1.05);
+        }
+        .bar.swapping { 
+            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%) !important;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.6);
+            transform: translateY(-10px);
+        }
+        .bar.sorted { 
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.6);
+        }
+        
+        .stats { 
+            display: flex; gap: 20px; justify-content: center; margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        .stat-box { 
+            background: rgba(102, 126, 234, 0.1); border-radius: 12px;
+            padding: 15px 25px; border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+        .stat-label { font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+        .stat-value { font-size: 24px; color: #667eea; font-weight: 700; }
+        
+        .info-box { 
+            background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6;
+            padding: 20px; border-radius: 12px; margin-top: 20px;
+        }
+        .info-title { color: #60a5fa; font-weight: 700; margin-bottom: 8px; }
+        .info-text { color: #cbd5e1; line-height: 1.6; font-size: 14px; }
+        
+        .tabs { 
+            display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        .tab { 
+            padding: 12px 24px; border-radius: 10px; border: none;
+            background: rgba(148, 163, 184, 0.1); color: #94a3b8;
+            cursor: pointer; font-weight: 600; font-size: 14px;
+            transition: all 0.3s ease; white-space: nowrap;
+        }
+        .tab.active { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .tab:hover:not(.active) { background: rgba(148, 163, 184, 0.2); }
+        
+        .node-container { 
+            display: flex; justify-content: center; align-items: center;
+            gap: 8px; flex-wrap: wrap; padding: 20px;
+        }
+        .node { 
+            width: 60px; height: 60px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 18px; color: white;
+            position: relative; transition: all 0.4s ease;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .node.active { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transform: scale(1.2); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+        .arrow { 
+            color: #94a3b8; font-size: 24px; font-weight: 700;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .pulsing { animation: pulse 0.5s ease-in-out infinite; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Sorting Visualizer Component
+        function SortingVisualizer() {
+            const [array, setArray] = useState([]);
+            const [sorting, setSorting] = useState(false);
+            const [speed, setSpeed] = useState(50);
+            const [arraySize, setArraySize] = useState(20);
+            const [algorithm, setAlgorithm] = useState('bubble');
+            const [comparisons, setComparisons] = useState(0);
+            const [swaps, setSwaps] = useState(0);
+            const [currentStep, setCurrentStep] = useState('');
+            const stopRef = useRef(false);
+
+            const algorithms = {
+                bubble: 'Bubble Sort',
+                selection: 'Selection Sort',
+                insertion: 'Insertion Sort',
+                quick: 'Quick Sort',
+                merge: 'Merge Sort'
+            };
+
+            useEffect(() => {
+                generateArray();
+            }, [arraySize]);
+
+            const generateArray = () => {
+                const newArray = Array.from({ length: arraySize }, () => ({
+                    value: Math.floor(Math.random() * 100) + 10,
+                    state: 'default'
+                }));
+                setArray(newArray);
+                setComparisons(0);
+                setSwaps(0);
+                setCurrentStep('Ready to sort');
+            };
+
+            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            const updateArray = async (newArray, comp = 0, swap = 0) => {
+                if (stopRef.current) return false;
+                setArray([...newArray]);
+                setComparisons(c => c + comp);
+                setSwaps(s => s + swap);
+                await sleep(101 - speed);
+                return true;
+            };
+
+            // Bubble Sort
+            const bubbleSort = async () => {
+                const arr = [...array];
+                const n = arr.length;
+                setCurrentStep('Starting Bubble Sort...');
+
+                for (let i = 0; i < n - 1; i++) {
+                    for (let j = 0; j < n - i - 1; j++) {
+                        if (stopRef.current) return;
+
+                        // Comparing
+                        arr[j].state = 'comparing';
+                        arr[j + 1].state = 'comparing';
+                        setCurrentStep(`Comparing ${arr[j].value} and ${arr[j + 1].value}`);
+                        if (!await updateArray(arr, 1, 0)) return;
+
+                        if (arr[j].value > arr[j + 1].value) {
+                            // Swapping
+                            arr[j].state = 'swapping';
+                            arr[j + 1].state = 'swapping';
+                            setCurrentStep(`Swapping ${arr[j].value} and ${arr[j + 1].value}`);
+                            if (!await updateArray(arr, 0, 1)) return;
+
+                            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                        }
+
+                        // Resetting states
+                        arr[j].state = 'default';
+                        arr[j + 1].state = 'default';
+                        if (!await updateArray(arr)) return;
+                    }
+                    // Mark the final element of this pass as sorted
+                    arr[n - i - 1].state = 'sorted';
+                    if (!await updateArray(arr)) return;
+                }
+                arr[0].state = 'sorted'; // Mark the last remaining element as sorted
+                await updateArray(arr);
+                setCurrentStep('Sorting Complete! ✨');
+            };
+
+            // Selection Sort
+            const selectionSort = async () => {
+                const arr = [...array];
+                const n = arr.length;
+                setCurrentStep('Starting Selection Sort...');
+
+                for (let i = 0; i < n - 1; i++) {
+                    let minIdx = i;
+                    
+                    // Mark current position
+                    if (arr[minIdx].state !== 'sorted') arr[minIdx].state = 'comparing';
+                    if (!await updateArray(arr)) return;
+
+                    for (let j = i + 1; j < n; j++) {
+                        if (stopRef.current) return;
+
+                        arr[j].state = 'comparing';
+                        setCurrentStep(`Finding minimum from position ${i}. Checking ${arr[j].value}`);
+                        if (!await updateArray(arr, 1, 0)) return;
+
+                        if (arr[j].value < arr[minIdx].value) {
+                            if (minIdx !== i) arr[minIdx].state = 'default'; // Reset previous minimum highlight
+                            minIdx = j;
+                            arr[minIdx].state = 'comparing'; // Highlight new minimum
+                        } else {
+                            arr[j].state = 'default'; // Reset checked element
+                        }
+                        if (!await updateArray(arr)) return;
+                    }
+                    
+                    // Final comparison reset: The minimum is found, now swap/move it
+                    if (arr[minIdx].state !== 'sorted') arr[minIdx].state = 'default';
+                    if (arr[i].state !== 'sorted') arr[i].state = 'default';
+
+                    if (minIdx !== i) {
+                        arr[i].state = 'swapping';
+                        arr[minIdx].state = 'swapping';
+                        setCurrentStep(`Swapping ${arr[i].value} with minimum ${arr[minIdx].value}`);
+                        if (!await updateArray(arr, 0, 1)) return;
+
+                        [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+                    }
+
+                    // Mark current position as sorted
+                    arr[i].state = 'sorted';
+                    // Reset temporary highlight if minIdx was marked
+                    if (minIdx !== i) arr[minIdx].state = 'default'; 
+                    if (!await updateArray(arr)) return;
+                }
+                arr[n - 1].state = 'sorted';
+                await updateArray(arr);
+                setCurrentStep('Sorting Complete! ✨');
+            };
+
+            // Insertion Sort
+            const insertionSort = async () => {
+                const arr = [...array];
+                const n = arr.length;
+                setCurrentStep('Starting Insertion Sort...');
+                arr[0].state = 'sorted';
+                await updateArray(arr);
+
+                for (let i = 1; i < n; i++) {
+                    if (stopRef.current) return;
+
+                    const key = arr[i];
+                    
+                    // Highlight element to be inserted
+                    key.state = 'comparing';
+                    setCurrentStep(`Inserting ${key.value} into sorted portion`);
+                    if (!await updateArray(arr)) return;
+                    
+                    // Store the value temporarily (as we shift in place)
+                    const keyValue = key.value; 
+
+                    let j = i - 1;
+                    while (j >= 0 && arr[j].value > keyValue) {
+                        if (stopRef.current) return;
+
+                        // Visual shift
+                        arr[j].state = 'swapping';
+                        if (!await updateArray(arr, 1, 1)) return;
+
+                        arr[j + 1] = arr[j];
+                        
+                        // After shift, reset the state of the vacated spot
+                        if (j + 1 !== i) arr[j + 1].state = 'sorted';
+                        arr[j].state = 'comparing'; // Keep current check highlighted
+
+                        j--;
+                        if (!await updateArray(arr)) return;
+                    }
+
+                    // Insert the element
+                    arr[j + 1] = key;
+                    arr[j + 1].value = keyValue; // Ensure value is correct
+                    arr[j + 1].state = 'sorted';
+                    
+                    // Reset the key's state if it was moved multiple times
+                    if (j + 2 <= i) {
+                        arr[i].state = 'sorted'; // Clear the original position if it's not the new spot
+                    }
+                    if (!await updateArray(arr)) return;
+                }
+                // Ensure all states are 'sorted' at the end
+                arr.forEach(item => item.state = 'sorted');
+                await updateArray(arr);
+                setCurrentStep('Sorting Complete! ✨');
+            };
+
+            // Quick Sort (Fixed)
+            const quickSort = async () => {
+                const arr = [...array];
+                setCurrentStep('Starting Quick Sort...');
+
+                const partition = async (low, high) => {
+                    if (stopRef.current) return -1;
+                    
+                    const pivot = arr[high];
+                    pivot.state = 'comparing';
+                    setCurrentStep(`Pivot: ${pivot.value} - Partitioning elements`);
+                    await updateArray(arr);
+
+                    let i = low - 1;
+
+                    for (let j = low; j < high; j++) {
+                        if (stopRef.current) return -1;
+
+                        arr[j].state = 'comparing';
+                        if (!await updateArray(arr, 1, 0)) return -1;
+
+                        if (arr[j].value < pivot.value) {
+                            i++;
+                            if (i !== j) {
+                                arr[i].state = 'swapping';
+                                arr[j].state = 'swapping';
+                                setCurrentStep(`Swapping ${arr[i].value} (Lesser) and ${arr[j].value} (Greater)`);
+                                if (!await updateArray(arr, 0, 1)) return -1;
+
+                                [arr[i], arr[j]] = [arr[j], arr[i]];
+                            }
+                        }
+                        // Reset current element states
+                        arr[j].state = 'default';
+                        if (i >= low) arr[i].state = 'default'; 
+                        await updateArray(arr);
+                    }
+
+                    // Place pivot in correct position (i+1)
+                    arr[i + 1].state = 'swapping';
+                    arr[high].state = 'swapping';
+                    setCurrentStep(`Placing Pivot ${pivot.value} in sorted position ${i + 1}`);
+                    if (!await updateArray(arr, 0, 1)) return -1;
+
+                    [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+                    
+                    // Mark the pivot as sorted
+                    arr[i + 1].state = 'sorted';
+                    if (!await updateArray(arr)) return -1;
+                    
+                    return i + 1; // Return partition index
+                };
+
+                const quickSortHelper = async (low, high) => {
+                    if (low < high && !stopRef.current) {
+                        const pi = await partition(low, high);
+                        if (pi === -1) return;
+
+                        // Recursively sort elements before and after pivot
+                        await quickSortHelper(low, pi - 1);
+                        await quickSortHelper(pi + 1, high);
+                    } else if (low === high) {
+                        // Base case: single element is sorted
+                        arr[low].state = 'sorted';
+                        await updateArray(arr);
+                    }
+                };
+
+                await quickSortHelper(0, arr.length - 1);
+                // Ensure all states are marked 'sorted' after recursion ends
+                arr.forEach(item => item.state = 'sorted');
+                await updateArray(arr);
+                setCurrentStep('Sorting Complete! ✨');
+            };
+
+            // Merge Sort (Fixed)
+            const mergeSort = async () => {
+                const arr = [...array];
+                setCurrentStep('Starting Merge Sort...');
+
+                const merge = async (left, mid, right) => {
+                    if (stopRef.current) return false;
+                    
+                    // Create temporary arrays (in this visualization, they are implicit copies)
+                    const L = arr.slice(left, mid + 1).map(item => ({ ...item, state: 'comparing' }));
+                    const R = arr.slice(mid + 1, right + 1).map(item => ({ ...item, state: 'comparing' }));
+
+                    let i = 0, j = 0, k = left;
+
+                    while (i < L.length && j < R.length) {
+                        if (stopRef.current) return false;
+
+                        setCurrentStep(`Merging segment [${left}-${right}]: comparing ${L[i].value} and ${R[j].value}`);
+                        if (!await updateArray(arr, 1, 0)) return false;
+
+                        if (L[i].value <= R[j].value) {
+                            arr[k] = { ...L[i], state: 'swapping' };
+                            i++;
+                        } else {
+                            arr[k] = { ...R[j], state: 'swapping' };
+                            j++;
+                        }
+                        if (!await updateArray(arr, 0, 1)) return false;
+                        arr[k].state = 'default';
+                        k++;
+                    }
+
+                    // Copy remaining elements of L[]
+                    while (i < L.length) {
+                        if (stopRef.current) return false;
+                        arr[k] = { ...L[i], state: 'swapping' };
+                        if (!await updateArray(arr, 0, 1)) return false;
+                        arr[k].state = 'default';
+                        i++; k++;
+                    }
+
+                    // Copy remaining elements of R[]
+                    while (j < R.length) {
+                        if (stopRef.current) return false;
+                        arr[k] = { ...R[j], state: 'swapping' };
+                        if (!await updateArray(arr, 0, 1)) return false;
+                        arr[k].state = 'default';
+                        j++; k++;
+                    }
+                    
+                    return true;
+                };
+
+                const mergeSortHelper = async (left, right) => {
+                    if (left < right && !stopRef.current) {
+                        const mid = Math.floor((left + right) / 2);
+
+                        // Recursively sort halves
+                        await mergeSortHelper(left, mid);
+                        await mergeSortHelper(mid + 1, right);
+                        
+                        // Merge the sorted halves
+                        if (!await merge(left, mid, right)) return;
+
+                        // Mark the merged section as fully sorted
+                        for (let i = left; i <= right; i++) {
+                             arr[i].state = 'sorted';
+                        }
+                        await updateArray(arr);
+                    } else if (left === right && !stopRef.current) {
+                        // Base case: single element is sorted
+                        arr[left].state = 'sorted';
+                        await updateArray(arr);
+                    }
+                };
+
+                await mergeSortHelper(0, arr.length - 1);
+                setCurrentStep('Sorting Complete! ✨');
+            };
+
+            const startSorting = async () => {
+                stopRef.current = false;
+                setSorting(true);
+                
+                // Reset colors before starting, keeping the current array values
+                const resetArray = array.map(item => ({ ...item, state: 'default' }));
+                setArray(resetArray);
+                setComparisons(0);
+                setSwaps(0);
+
+                const sortFunctions = {
+                    bubble: bubbleSort,
+                    selection: selectionSort,
+                    insertion: insertionSort,
+                    quick: quickSort,
+                    merge: mergeSort
+                };
+
+                await sortFunctions[algorithm]();
+                setSorting(false);
+            };
+
+            const stopSorting = () => {
+                stopRef.current = true;
+                setSorting(false);
+                setCurrentStep('Stopped');
+            };
+
+            const maxValue = Math.max(...array.map(item => item.value), 1);
+
+            return (
+                <div className="animation-container">
+                    <div className="tabs">
+                        {Object.entries(algorithms).map(([key, name]) => (
+                            <button
+                                key={key}
+                                className={`tab ${algorithm === key ? 'active' : ''}`}
+                                onClick={() => !sorting && setAlgorithm(key)}
+                                disabled={sorting}
+                            >
+                                {name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="controls">
+                        <button 
+                            className="btn btn-primary" 
+                            onClick={startSorting}
+                            disabled={sorting}
+                        >
+                            <span>▶</span> Start Sorting
+                        </button>
+                        <button 
+                            className="btn btn-secondary" 
+                            onClick={stopSorting}
+                            disabled={!sorting}
+                        >
+                            <span>⏹</span> Stop
+                        </button>
+                        <button 
+                            className="btn btn-tertiary" 
+                            onClick={generateArray}
+                            disabled={sorting}
+                        >
+                            <span>🔄</span> Generate New Array
+                        </button>
+
+                        <div className="slider-group">
+                            <span className="label">Speed:</span>
+                            <input
+                                type="range"
+                                min="1"
+                                max="100"
+                                value={speed}
+                                onChange={(e) => setSpeed(Number(e.target.value))}
+                                className="slider"
+                                disabled={sorting}
+                            />
+                            <span className="label">{speed}%</span>
+                        </div>
+
+                        <div className="slider-group">
+                            <span className="label">Size:</span>
+                            <input
+                                type="range"
+                                min="5"
+                                max="50"
+                                value={arraySize}
+                                onChange={(e) => setArraySize(Number(e.target.value))}
+                                className="slider"
+                                disabled={sorting}
+                            />
+                            <span className="label">{arraySize}</span>
+                        </div>
+                    </div>
+
+                    <div className="visualization">
+                        {array.map((item, idx) => (
+                            <div
+                                key={idx}
+                                className={`bar ${item.state}`}
+                                style={{
+                                    height: `${(item.value / maxValue) * 250}px`,
+                                    width: `${Math.max(600 / arraySize, 8)}px`,
+                                    background: item.state === 'default' 
+                                        ? 'linear-gradient(180deg, #667eea 0%, #764ba2 100%)'
+                                        : undefined
+                                }}
+                            >
+                                {arraySize <= 20 && <span className="bar-value">{item.value}</span>}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="stats">
+                        <div className="stat-box">
+                            <div className="stat-label">Comparisons</div>
+                            <div className="stat-value">{comparisons}</div>
+                        </div>
+                        <div className="stat-box">
+                            <div className="stat-label">Swaps</div>
+                            <div className="stat-value">{swaps}</div>
+                        </div>
+                        <div className="stat-box">
+                            <div className="stat-label">Array Size</div>
+                            <div className="stat-value">{array.length}</div>
+                        </div>
+                    </div>
+
+                    <div className="info-box">
+                        <div className="info-title">Current Step: {currentStep}</div>
+                        <div className="info-text">
+                            {algorithm === 'bubble' && 'Bubble Sort repeatedly compares adjacent elements and swaps them if they are in wrong order. Time: O(n²)'}
+                            {algorithm === 'selection' && 'Selection Sort finds the minimum element and places it at the beginning. Time: O(n²)'}
+                            {algorithm === 'insertion' && 'Insertion Sort builds sorted array one item at a time by inserting elements in correct position. Time: O(n²) - Best: O(n)'}
+                            {algorithm === 'quick' && 'Quick Sort uses divide-and-conquer with a pivot element to partition the array. Average Time: O(n log n) - Worst: O(n²)'}
+                            {algorithm === 'merge' && 'Merge Sort divides array into halves, sorts them, and merges back together. Time: O(n log n) - Requires O(n) space.'}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Array Operations Visualizer
+        function ArrayOperationsVisualizer() {
+            const [array, setArray] = useState([10, 20, 30, 40, 50]);
+            const [operation, setOperation] = useState('access');
+            const [activeIndex, setActiveIndex] = useState(-1);
+            const [animating, setAnimating] = useState(false);
+            const [message, setMessage] = useState('');
+            const [inputValue, setInputValue] = useState('');
+
+            const operations = {
+                access: 'Access Element (O(1))',
+                insert: 'Insert Element (O(n))',
+                delete: 'Delete Element (O(n))',
+                search: 'Search Element (O(n))',
+                reverse: 'Reverse Array (O(n))'
+            };
+
+            const performOperation = async () => {
+                setAnimating(true);
+                
+                switch(operation) {
+                    case 'access':
+                        const accessIdx = Math.floor(Math.random() * array.length);
+                        setActiveIndex(accessIdx);
+                        setMessage(`Accessing index ${accessIdx}: value = ${array[accessIdx]}. Time Complexity: O(1)`);
+                        setTimeout(() => {
+                            setActiveIndex(-1);
+                            setAnimating(false);
+                        }, 2000);
+                        break;
+
+                    case 'insert':
+                        const value = inputValue || Math.floor(Math.random() * 100);
+                        const insertIdx = Math.floor(Math.random() * (array.length + 1));
+                        
+                        // 1. Highlight shift zone (from insertion point to end)
+                        setMessage(`Inserting ${value} at index ${insertIdx}. Shifting elements right (O(n)).`);
+                        for(let i = insertIdx; i < array.length; i++) {
+                            setActiveIndex(i);
+                            await new Promise(resolve => setTimeout(resolve, 300));
+                        }
+                        
+                        // 2. Perform insertion
+                        setActiveIndex(insertIdx);
+                        setTimeout(() => {
+                            const newArr = [...array];
+                            newArr.splice(insertIdx, 0, Number(value));
+                            setArray(newArr);
+                            setActiveIndex(-1);
+                            setAnimating(false);
+                            setInputValue('');
+                            setMessage(`Element ${value} inserted at index ${insertIdx}. Total time: O(n).`);
+                        }, 500);
+                        break;
+
+                    case 'delete':
+                        if (array.length > 0) {
+                            const deleteIdx = Math.floor(Math.random() * array.length);
+                            
+                            // 1. Highlight deletion point
+                            setActiveIndex(deleteIdx);
+                            setMessage(`Deleting element at index ${deleteIdx}: value = ${array[deleteIdx]}. Shifting remaining elements left (O(n)).`);
+                            await new Promise(resolve => setTimeout(resolve, 1000));
+                            
+                            // 2. Perform deletion
+                            const newArr = array.filter((_, i) => i !== deleteIdx);
+                            setArray(newArr);
+                            
+                            // 3. Highlight shift zone (elements after deletion point)
+                            for(let i = deleteIdx; i < newArr.length; i++) {
+                                setActiveIndex(i);
+                                await new Promise(resolve => setTimeout(resolve, 300));
+                            }
+                            
+                            setActiveIndex(-1);
+                            setAnimating(false);
+                            setMessage(`Element deleted. Total time: O(n).`);
+                        } else {
+                             setAnimating(false);
+                             setMessage("Array is empty.");
+                        }
+                        break;
+
+                    case 'search':
+                        const searchValue = inputValue || array[Math.floor(Math.random() * array.length)];
+                        setMessage(`Searching for ${searchValue}... Time Complexity: O(n) (Linear Search)`);
+                        let found = false;
+                        for (let i = 0; i < array.length; i++) {
+                            await new Promise(resolve => setTimeout(resolve, 500));
+                            setActiveIndex(i);
+                            if (array[i] == searchValue) {
+                                setMessage(`Found ${searchValue} at index ${i}!`);
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (!found) {
+                            setMessage(`${searchValue} not found in array.`);
+                        }
+                        
+                        setTimeout(() => {
+                            setActiveIndex(-1);
+                            setAnimating(false);
+                            setInputValue('');
+                        }, 1500);
+                        break;
+
+                    case 'reverse':
+                        setMessage('Reversing array... Time Complexity: O(n)');
+                        const reversed = [...array].reverse();
+                        for (let i = 0; i < Math.floor(array.length / 2); i++) {
+                            setActiveIndex(i); // Highlight front element
+                            await new Promise(resolve => setTimeout(resolve, 500));
+                            setActiveIndex(array.length - 1 - i); // Highlight rear element
+                            await new Promise(resolve => setTimeout(resolve, 500));
+                        }
+                        setArray(reversed);
+                        setMessage('Array reversed!');
+                        setActiveIndex(-1);
+                        setAnimating(false);
+                        break;
+                }
+
+                if (operation !== 'search' && operation !== 'reverse' && operation !== 'delete' && operation !== 'insert') {
+                    // Cleanup for simple ops
+                    setTimeout(() => {
+                        setActiveIndex(-1);
+                        setAnimating(false);
+                    }, 500);
+                }
+            };
+
+            const resetArray = () => {
+                setArray([10, 20, 30, 40, 50]);
+                setActiveIndex(-1);
+                setMessage('');
+                setInputValue('');
+            };
+
+            return (
+                <div className="animation-container">
+                    <h2 style={{ color: '#667eea', marginBottom: '20px', fontSize: '24px', fontWeight: '700' }}>
+                        🔢 Array Operations Visualizer
+                    </h2>
+
+                    <div className="tabs">
+                        {Object.entries(operations).map(([key, name]) => (
+                            <button
+                                key={key}
+                                className={`tab ${operation === key ? 'active' : ''}`}
+                                onClick={() => !animating && setOperation(key)}
+                                disabled={animating}
+                            >
+                                {name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="controls">
+                        {(operation === 'insert' || operation === 'search') && (
+                            <input
+                                type="number"
+                                value={inputValue}
+                                onChange={(e) => setInputValue(e.target.value)}
+                                placeholder={operation === 'insert' ? 'Value to insert' : 'Value to search'}
+                                style={{
+                                    padding: '12px 16px',
+                                    borderRadius: '10px',
+                                    border: '1px solid rgba(148, 163, 184, 0.2)',
+                                    background: 'rgba(15, 23, 42, 0.8)',
+                                    color: 'white',
+                                    fontSize: '14px',
+                                    width: '150px'
+                                }}
+                                disabled={animating}
+                            />
+                        )}
+                        <button 
+                            className="btn btn-primary" 
+                            onClick={performOperation}
+                            disabled={animating}
+                        >
+                            <span>▶</span> Execute
+                        </button>
+                        <button 
+                            className="btn btn-tertiary" 
+                            onClick={resetArray}
+                            disabled={animating}
+                        >
+                            <span>🔄</span> Reset Array
+                        </button>
+                    </div>
+
+                    <div className="visualization" style={{ minHeight: '200px' }}>
+                        {array.map((value, idx) => (
+                            <div
+                                key={idx}
+                                className={`bar ${idx === activeIndex ? 'active pulsing' : ''}`}
+                                style={{
+                                    height: `${value * 2}px`,
+                                    width: '60px',
+                                    background: idx === activeIndex 
+                                        ? 'linear-gradient(180deg, #10b981 0%, #059669 100%)'
+                                        : 'linear-gradient(180deg, #667eea 0%, #764ba2 100%)'
+                                }}
+                            >
+                                <span className="bar-value">{value}</span>
+                                <div style={{ 
+                                    position: 'absolute', 
+                                    bottom: '-25px', 
+                                    fontSize: '11px', 
+                                    color: '#94a3b8',
+                                    fontWeight: '600'
+                                }}>
+                                    [{idx}]
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {message && (
+                        <div className="info-box">
+                            <div className="info-title">Status</div>
+                            <div className="info-text">{message}</div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Linked List Visualizer
+        function LinkedListVisualizer() {
+            const [list, setList] = useState([10, 20, 30, 40]);
+            const [operation, setOperation] = useState('traverse');
+            const [activeIndex, setActiveIndex] = useState(-1);
+            const [animating, setAnimating] = useState(false);
+            const [message, setMessage] = useState('');
+            const [inputValue, setInputValue] = useState('');
+
+            const operations = {
+                traverse: 'Traverse (O(n))',
+                insertHead: 'Insert at Head (O(1))',
+                insertTail: 'Insert at Tail (O(1))',
+                deleteHead: 'Delete Head (O(1))',
+                deleteTail: 'Delete Tail (O(n))',
+                reverse: 'Reverse List (O(n))'
+            };
+
+            const performOperation = async () => {
+                if (list.length === 0 && (operation === 'deleteHead' || operation === 'deleteTail')) {
+                    setMessage("List is empty. Cannot perform deletion.");
+                    return;
+                }
+                
+                setAnimating(true);
+                
+                // Clear active index after operation completes
+                const finalize = () => {
+                    setTimeout(() => {
+                        setActiveIndex(-1);
+                        setAnimating(false);
+                    }, 500);
+                };
+
+                switch(operation) {
+                    case 'traverse':
+                        setMessage('Traversing linked list... Time: O(n)');
+                        for (let i = 0; i < list.length; i++) {
+                            setActiveIndex(i);
+                            setMessage(`Current node: ${list[i]}, Index: ${i}`);
+                            await new Promise(resolve => setTimeout(resolve, 800));
+                        }
+                        setMessage('Traversal complete!');
+                        finalize();
+                        break;
+
+                    case 'insertHead':
+                        const headValue = inputValue || Math.floor(Math.random() * 100);
+                        setMessage(`Inserting ${headValue} at head. Time: O(1)`);
+                        setActiveIndex(0);
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        setList([Number(headValue), ...list]);
+                        setInputValue('');
+                        finalize();
+                        break;
+
+                    case 'insertTail':
+                        const tailValue = inputValue || Math.floor(Math.random() * 100);
+                        setMessage(`Inserting ${tailValue} at tail. Time: O(1) (with tail pointer)`);
+                        
+                        // Simulate O(n) traversal visually if we didn't have a tail pointer
+                        for (let i = 0; i < list.length; i++) {
+                            setActiveIndex(i);
+                            await new Promise(resolve => setTimeout(resolve, 200));
+                        }
+
+                        setActiveIndex(list.length);
+                        await new Promise(resolve => setTimeout(resolve, 500));
+                        setList([...list, Number(tailValue)]);
+                        setInputValue('');
+                        finalize();
+                        break;
+
+                    case 'deleteHead':
+                        setActiveIndex(0);
+                        setMessage(`Deleting head node: ${list[0]}. Time: O(1)`);
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        setList(list.slice(1));
+                        finalize();
+                        break;
+
+                    case 'deleteTail':
+                        setMessage(`Deleting tail node: ${list[list.length - 1]}. Traversing to find previous node (O(n)).`);
+                        
+                        // Simulate O(n) traversal
+                        for (let i = 0; i < list.length; i++) {
+                            setActiveIndex(i);
+                            await new Promise(resolve => setTimeout(resolve, 500));
+                        }
+
+                        setActiveIndex(list.length - 1);
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        setList(list.slice(0, -1));
+                        finalize();
+                        break;
+
+                    case 'reverse':
+                        setMessage('Reversing linked list... Time: O(n)');
+                        const originalList = [...list];
+                        const tempReversed = [];
+                        
+                        for (let i = 0; i < originalList.length; i++) {
+                            setActiveIndex(i);
+                            setMessage(`Re-pointing node ${originalList[i]}...`);
+                            await new Promise(resolve => setTimeout(resolve, 500));
+                            tempReversed.unshift(originalList[i]);
+                            setList([...tempReversed, ...originalList.slice(i + 1)]); // Visual update
+                        }
+                        
+                        setList(tempReversed);
+                        setMessage('List reversed!');
+                        finalize();
+                        break;
+                }
+            };
+
+            return (
+                <div className="animation-container">
+                    <h2 style={{ color: '#667eea', marginBottom: '20px', fontSize: '24px', fontWeight: '700' }}>
+                        🔗 Linked List Visualizer (Singly)
+                    </h2>
+
+                    <div className="tabs">
+                        {Object.entries(operations).map(([key, name]) => (
+                            <button
+                                key={key}
+                                className={`tab ${operation === key ? 'active' : ''}`}
+                                onClick={() => !animating && setOperation(key)}
+                                disabled={animating}
+                            >
+                                {name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="controls">
+                        {(operation === 'insertHead' || operation === 'insertTail') && (
+                            <input
+                                type="number"
+                                value={inputValue}
+                                onChange={(e) => setInputValue(e.target.value)}
+                                placeholder="Value to insert"
+                                style={{
+                                    padding: '12px 16px',
+                                    borderRadius: '10px',
+                                    border: '1px solid rgba(148, 163, 184, 0.2)',
+                                    background: 'rgba(15, 23, 42, 0.8)',
+                                    color: 'white',
+                                    fontSize: '14px',
+                                    width: '150px'
+                                }}
+                                disabled={animating}
+                            />
+                        )}
+                        <button 
+                            className="btn btn-primary" 
+                            onClick={performOperation}
+                            disabled={animating}
+                        >
+                            <span>▶</span> Execute
+                        </button>
+                        <button 
+                            className="btn btn-tertiary" 
+                            onClick={() => {
+                                setList([10, 20, 30, 40]);
+                                setActiveIndex(-1);
+                                setMessage('');
+                            }}
+                            disabled={animating}
+                        >
+                            <span>🔄</span> Reset
+                        </button>
+                    </div>
+
+                    <div className="visualization" style={{ minHeight: '200px', padding: '50px 20px' }}>
+                        <div className="node-container">
+                            {list.map((value, idx) => (
+                                <React.Fragment key={idx}>
+                                    <div className={`node ${idx === activeIndex ? 'active pulsing' : ''}`}>
+                                        {value}
+                                    </div>
+                                    {idx < list.length - 1 && <div className="arrow">→</div>}
+                                </React.Fragment>
+                            ))}
+                            {list.length === 0 && <div style={{ color: '#94a3b8' }}>Empty List</div>}
+                        </div>
+                    </div>
+
+                    {message && (
+                        <div className="info-box">
+                            <div className="info-title">Status</div>
+                            <div className="info-text">{message}</div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Stack Visualizer
+        function StackVisualizer() {
+            const [stack, setStack] = useState([10, 20, 30]);
+            const [animating, setAnimating] = useState(false);
+            const [message, setMessage] = useState('');
+            const [inputValue, setInputValue] = useState('');
+            const [highlightTop, setHighlightTop] = useState(false);
+
+            const push = async () => {
+                const value = inputValue || Math.floor(Math.random() * 100);
+                setAnimating(true);
+                setMessage(`Pushing ${value} onto stack (O(1))`);
+                setHighlightTop(true);
+                await new Promise(resolve => setTimeout(resolve, 800));
+                setStack([...stack, Number(value)]);
+                setInputValue('');
+                setHighlightTop(false);
+                setAnimating(false);
+            };
+
+            const pop = async () => {
+                if (stack.length > 0) {
+                    setAnimating(true);
+                    setHighlightTop(true);
+                    setMessage(`Popping ${stack[stack.length - 1]} from top (O(1))`);
+                    await new Promise(resolve => setTimeout(resolve, 800));
+                    setStack(stack.slice(0, -1));
+                    setHighlightTop(false);
+                    setAnimating(false);
+                }
+            };
+
+            const peek = async () => {
+                if (stack.length > 0) {
+                    setAnimating(true);
+                    setHighlightTop(true);
+                    setMessage(`Top element: ${stack[stack.length - 1]} (O(1))`);
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    setHighlightTop(false);
+                    setAnimating(false);
+                }
+            };
+
+            return (
+                <div className="animation-container">
+                    <h2 style={{ color: '#667eea', marginBottom: '20px', fontSize: '24px', fontWeight: '700' }}>
+                        📚 Stack Visualizer (LIFO)
+                    </h2>
+
+                    <div className="controls">
+                        <input
+                            type="number"
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            placeholder="Value to push"
+                            style={{
+                                padding: '12px 16px',
+                                borderRadius: '10px',
+                                border: '1px solid rgba(148, 163, 184, 0.2)',
+                                background: 'rgba(15, 23, 42, 0.8)',
+                                color: 'white',
+                                fontSize: '14px',
+                                width: '150px'
+                            }}
+                            disabled={animating}
+                        />
+                        <button 
+                            className="btn btn-primary" 
+                            onClick={push}
+                            disabled={animating}
+                        >
+                            <span>⬆</span> Push
+                        </button>
+                        <button 
+                            className="btn btn-secondary" 
+                            onClick={pop}
+                            disabled={animating || stack.length === 0}
+                        >
+                            <span>⬇</span> Pop
+                        </button>
+                        <button 
+                            className="btn btn-tertiary" 
+                            onClick={peek}
+                            disabled={animating || stack.length === 0}
+                        >
+                            <span>👁</span> Peek
+                        </button>
+                        <button 
+                            className="btn btn-tertiary" 
+                            onClick={() => {
+                                setStack([10, 20, 30]);
+                                setMessage('');
+                            }}
+                            disabled={animating}
+                        >
+                            <span>🔄</span> Reset
+                        </button>
+                    </div>
+
+                    <div className="visualization" style={{ 
+                        minHeight: '400px', 
+                        flexDirection: 'column-reverse',
+                        justifyContent: 'flex-start',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '40px'
+                    }}>
+                        {stack.length === 0 ? (
+                            <div style={{ color: '#94a3b8', fontSize: '16px' }}>Empty Stack</div>
+                        ) : (
+                            <>
+                                <div style={{ 
+                                    color: '#10b981', 
+                                    fontSize: '12px', 
+                                    fontWeight: '700',
+                                    marginBottom: '10px'
+                                }}>
+                                    ↑ TOP ↑
+                                </div>
+                                {[...stack].reverse().map((value, idx) => {
+                                    const isTop = idx === 0;
+                                    return (
+                                        <div
+                                            key={stack.length - idx}
+                                            style={{
+                                                width: '200px',
+                                                height: '60px',
+                                                background: (isTop && highlightTop)
+                                                    ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                                                    : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                                                border: '2px solid rgba(255,255,255,0.2)',
+                                                borderRadius: '12px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                color: 'white',
+                                                fontSize: '24px',
+                                                fontWeight: '700',
+                                                transition: 'all 0.3s ease',
+                                                transform: (isTop && highlightTop) ? 'scale(1.1)' : 'scale(1)',
+                                                boxShadow: (isTop && highlightTop) 
+                                                    ? '0 8px 24px rgba(16, 185, 129, 0.6)'
+                                                    : '0 4px 12px rgba(102, 126, 234, 0.4)'
+                                            }}
+                                            className={isTop && highlightTop ? 'pulsing' : ''}
+                                        >
+                                            {value}
+                                        </div>
+                                    );
+                                })}
+                                <div style={{ 
+                                    color: '#94a3b8', 
+                                    fontSize: '12px', 
+                                    fontWeight: '700',
+                                    marginTop: '10px'
+                                }}>
+                                    ↓ BOTTOM ↓
+                                </div>
+                            </>
+                        )}
+                    </div>
+
+                    {message && (
+                        <div className="info-box">
+                            <div className="info-title">Status</div>
+                            <div className="info-text">{message}</div>
+                        </div>
+                    )}
+
+                    <div className="stats">
+                        <div className="stat-box">
+                            <div className="stat-label">Stack Size</div>
+                            <div className="stat-value">{stack.length}</div>
+                        </div>
+                        {stack.length > 0 && (
+                            <div className="stat-box">
+                                <div className="stat-label">Top Element</div>
+                                <div className="stat-value">{stack[stack.length - 1]}</div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Queue Visualizer
+        function QueueVisualizer() {
+            const [queue, setQueue] = useState([10, 20, 30]);
+            const [animating, setAnimating] = useState(false);
+            const [message, setMessage] = useState('');
+            const [inputValue, setInputValue] = useState('');
+            const [highlightFront, setHighlightFront] = useState(false);
+
+            const enqueue = async () => {
+                const value = inputValue || Math.floor(Math.random() * 100);
+                setAnimating(true);
+                setMessage(`Enqueuing ${value} to rear (O(1))`);
+                await new Promise(resolve => setTimeout(resolve, 800));
+                setQueue([...queue, Number(value)]);
+                setInputValue('');
+                setAnimating(false);
+            };
+
+            const dequeue = async () => {
+                if (queue.length > 0) {
+                    setAnimating(true);
+                    setHighlightFront(true);
+                    setMessage(`Dequeuing ${queue[0]} from front (O(1) ideal)`);
+                    await new Promise(resolve => setTimeout(resolve, 800));
+                    setQueue(queue.slice(1));
+                    setHighlightFront(false);
+                    setAnimating(false);
+                }
+            };
+
+            const peekFront = async () => {
+                if (queue.length > 0) {
+                    setAnimating(true);
+                    setHighlightFront(true);
+                    setMessage(`Front element: ${queue[0]} (O(1))`);
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    setHighlightFront(false);
+                    setAnimating(false);
+                }
+            };
+
+            return (
+                <div className="animation-container">
+                    <h2 style={{ color: '#667eea', marginBottom: '20px', fontSize: '24px', fontWeight: '700' }}>
+                        🎫 Queue Visualizer (FIFO)
+                    </h2>
+
+                    <div className="controls">
+                        <input
+                            type="number"
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            placeholder="Value to enqueue"
+                            style={{
+                                padding: '12px 16px',
+                                borderRadius: '10px',
+                                border: '1px solid rgba(148, 163, 184, 0.2)',
+                                background: 'rgba(15, 23, 42, 0.8)',
+                                color: 'white',
+                                fontSize: '14px',
+                                width: '150px'
+                            }}
+                            disabled={animating}
+                        />
+                        <button 
+                            className="btn btn-primary" 
+                            onClick={enqueue}
+                            disabled={animating}
+                        >
+                            <span>➡</span> Enqueue
+                        </button>
+                        <button 
+                            className="btn btn-secondary" 
+                            onClick={dequeue}
+                            disabled={animating || queue.length === 0}
+                        >
+                            <span>⬅</span> Dequeue
+                        </button>
+                        <button 
+                            className="btn btn-tertiary" 
+                            onClick={peekFront}
+                            disabled={animating || queue.length === 0}
+                        >
+                            <span>👁</span> Peek Front
+                        </button>
+                        <button 
+                            className="btn btn-tertiary" 
+                            onClick={() => {
+                                setQueue([10, 20, 30]);
+                                setMessage('');
+                            }}
+                            disabled={animating}
+                        >
+                            <span>🔄</span> Reset
+                        </button>
+                    </div>
+
+                    <div className="visualization" style={{ 
+                        minHeight: '200px',
+                        padding: '50px 20px',
+                        flexDirection: 'row'
+                    }}>
+                        {queue.length === 0 ? (
+                            <div style={{ color: '#94a3b8', fontSize: '16px' }}>Empty Queue</div>
+                        ) : (
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                                <div style={{ 
+                                    color: '#10b981', 
+                                    fontSize: '12px', 
+                                    fontWeight: '700',
+                                    writingMode: 'vertical-rl',
+                                    transform: 'rotate(180deg)'
+                                }}>
+                                    FRONT
+                                </div>
+                                {queue.map((value, idx) => {
+                                    const isFront = idx === 0;
+                                    return (
+                                        <div
+                                            key={idx}
+                                            style={{
+                                                width: '80px',
+                                                height: '80px',
+                                                background: (isFront && highlightFront)
+                                                    ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                                                    : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                                                border: '2px solid rgba(255,255,255,0.2)',
+                                                borderRadius: '12px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                color: 'white',
+                                                fontSize: '24px',
+                                                fontWeight: '700',
+                                                transition: 'all 0.3s ease',
+                                                transform: (isFront && highlightFront) ? 'scale(1.15)' : 'scale(1)',
+                                                boxShadow: (isFront && highlightFront) 
+                                                    ? '0 8px 24px rgba(16, 185, 129, 0.6)'
+                                                    : '0 4px 12px rgba(102, 126, 234, 0.4)'
+                                            }}
+                                            className={isFront && highlightFront ? 'pulsing' : ''}
+                                        >
+                                            {value}
+                                        </div>
+                                    );
+                                })}
+                                <div style={{ 
+                                    color: '#ef4444', 
+                                    fontSize: '12px', 
+                                    fontWeight: '700',
+                                    writingMode: 'vertical-rl',
+                                    transform: 'rotate(180deg)'
+                                }}>
+                                    REAR
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {message && (
+                        <div className="info-box">
+                            <div className="info-title">Status</div>
+                            <div className="info-text">{message}</div>
+                        </div>
+                    )}
+
+                    <div className="stats">
+                        <div className="stat-box">
+                            <div className="stat-label">Queue Size</div>
+                            <div className="stat-value">{queue.length}</div>
+                        </div>
+                        {queue.length > 0 && (
+                            <>
+                                <div className="stat-box">
+                                    <div className="stat-label">Front</div>
+                                    <div className="stat-value">{queue[0]}</div>
+                                </div>
+                                <div className="stat-box">
+                                    <div className="stat-label">Rear</div>
+                                    <div className="stat-value">{queue[queue.length - 1]}</div>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App
+        function App() {
+            const [activeTab, setActiveTab] = useState('sorting');
+
+            const tabs = {
+                sorting: { name: 'Sorting Algorithms', component: SortingVisualizer },
+                array: { name: 'Array Operations', component: ArrayOperationsVisualizer },
+                linkedlist: { name: 'Linked List', component: LinkedListVisualizer },
+                stack: { name: 'Stack', component: StackVisualizer },
+                queue: { name: 'Queue', component: QueueVisualizer }
+            };
+
+            const ActiveComponent = tabs[activeTab].component;
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1 className="logo-text">AlgoMind</h1>
+                        <p style={{ color: '#94a3b8', fontSize: '16px' }}>Interactive DSA Visualizations</p>
+                    </div>
+
+                    <div className="tabs" style={{ marginBottom: '30px', justifyContent: 'center' }}>
+                        {Object.entries(tabs).map(([key, { name }]) => (
+                            <button
+                                key={key}
+                                className={`tab ${activeTab === key ? 'active' : ''}`}
+                                onClick={() => setActiveTab(key)}
+                            >
+                                {name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <ActiveComponent />
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
